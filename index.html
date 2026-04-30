@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#7c6bff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Awakening">
+<title>RL Awakening System</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0d0d0f;--surface:#13131a;--surface2:#1a1a24;--surface3:#22222f;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --purple:#7c6bff;--purple-dim:rgba(124,107,255,0.15);
+  --gold:#d4a853;--gold-dim:rgba(212,168,83,0.15);
+  --teal:#3ecfa0;--teal-dim:rgba(62,207,160,0.12);
+  --red:#e05555;--red-dim:rgba(224,85,85,0.12);
+  --amber:#f0a030;--amber-dim:rgba(240,160,48,0.12);
+  --text:#e8e6f0;--text2:#9896a8;--text3:#5a5870;
+  --gem:#4fc3f7;--gem-dim:rgba(79,195,247,0.12);
+  --r:8px;--rl:12px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:14px;display:flex;flex-direction:column}
+
+/* LAYOUT */
+.app-shell{display:flex;flex-direction:column;height:100%;padding-top:var(--safe-top)}
+.top-bar{flex-shrink:0;padding:.75rem 1rem .5rem;background:var(--surface);border-bottom:0.5px solid var(--border2)}
+.scroll-area{flex:1;overflow-y:auto;padding:1rem 1rem calc(80px + var(--safe-bottom));-webkit-overflow-scrolling:touch}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;padding-bottom:var(--safe-bottom);background:var(--surface);border-top:0.5px solid var(--border2);display:flex;z-index:100}
+.bnav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:.625rem .25rem;background:none;border:none;color:var(--text3);cursor:pointer;font-family:'Inter',sans-serif;font-size:9px;letter-spacing:.03em;transition:color .15s;min-height:56px}
+.bnav-btn.active{color:var(--purple)}
+.bnav-icon{font-size:18px;line-height:1}
+
+/* HEADER / TOP BAR */
+.hdr{display:flex;align-items:center;gap:.75rem;margin-bottom:.5rem}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--purple-dim);border:1.5px solid var(--purple);display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:15px;color:var(--purple);flex-shrink:0}
+.hdr-info{flex:1;min-width:0}
+.hdr-class{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.1em;color:var(--text2);text-transform:uppercase}
+.hdr-name{font-size:14px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr-currencies{display:flex;gap:.5rem}
+.cpill{display:flex;align-items:center;gap:5px;background:var(--surface2);border:0.5px solid var(--border2);border-radius:20px;padding:4px 10px;font-size:12px;font-weight:500}
+.cdot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.xp-row{display:flex;align-items:center;gap:8px;margin-top:4px}
+.xp-track{flex:1;height:4px;background:var(--surface3);border-radius:2px;overflow:hidden}
+.xp-fill{height:100%;background:var(--purple);border-radius:2px;transition:width .4s}
+.xp-label{font-size:10px;color:var(--text3);white-space:nowrap}
+
+/* DAY BAR */
+.daybar{display:flex;align-items:center;justify-content:space-between;background:var(--surface2);border:0.5px solid var(--border);border-radius:var(--r);padding:.5rem .875rem}
+.daybar-left{font-size:11px;color:var(--text2)}
+.daybar-pending{font-size:11px;color:var(--amber);font-weight:500}
+
+/* PAGES */
+.page{display:none}.page.active{display:block}
+
+/* CARDS */
+.card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--rl);padding:1rem;margin-bottom:.75rem}
+.card-label{font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:.625rem}
+.metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:.875rem}
+.metric-grid-2{grid-template-columns:repeat(2,1fr)}
+.metric{background:var(--surface2);border-radius:var(--r);padding:.75rem}
+.metric-lbl{font-size:10px;color:var(--text3);margin-bottom:3px}
+.metric-val{font-size:20px;font-weight:500;color:var(--text)}
+.metric-sub{font-size:10px;color:var(--text3);margin-top:1px}
+
+/* SECTION HEADS */
+.sh{font-size:12px;font-weight:500;color:var(--text);margin:1rem 0 .5rem;letter-spacing:.02em}
+.sh:first-child{margin-top:0}
+
+/* QUESTS */
+.quest{border:0.5px solid var(--border);border-radius:var(--r);padding:.75rem;margin-bottom:6px;display:flex;align-items:flex-start;gap:10px;cursor:pointer;transition:background .1s;-webkit-user-select:none;user-select:none}
+.quest:active{background:var(--surface2)}
+.qcheck{width:20px;height:20px;border-radius:5px;border:1.5px solid var(--border2);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:11px}
+.qcheck.done{background:var(--purple);border-color:var(--purple);color:#fff}
+.qinfo{flex:1;min-width:0}
+.qname{font-size:13px;font-weight:500;color:var(--text)}
+.qname.done{text-decoration:line-through;color:var(--text3)}
+.qdetail{font-size:11px;color:var(--text2);margin-top:2px;line-height:1.4}
+.qmeta{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0}
+.qxp{font-size:11px;font-weight:500;color:var(--purple)}
+.qopt{font-size:10px;color:var(--text3)}
+.q-del{font-size:11px;color:var(--text3);background:none;border:none;cursor:pointer;padding:2px}
+
+/* BADGES */
+.badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:20px;font-weight:500}
+.b-purple{background:var(--purple-dim);color:var(--purple)}
+.b-gold{background:var(--gold-dim);color:var(--gold)}
+.b-teal{background:var(--teal-dim);color:var(--teal)}
+.b-gem{background:var(--gem-dim);color:var(--gem)}
+.b-amber{background:var(--amber-dim);color:var(--amber)}
+.b-gray{background:rgba(255,255,255,0.05);color:var(--text2)}
+.b-new{background:rgba(62,207,160,.2);color:var(--teal)}
+
+/* SKILL NODES */
+.skill-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:.875rem}
+.skill-node{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--rl);padding:.875rem;text-align:center}
+.skill-node.active-node{border-color:var(--purple)}
+.skill-node.locked-node{opacity:.4}
+.sicon{font-size:20px;margin-bottom:5px}
+.sname{font-size:11px;font-weight:500;color:var(--text)}
+.sreq{font-size:10px;color:var(--text3);margin-top:2px}
+.sbar{height:3px;border-radius:2px;background:var(--surface3);margin-top:6px;overflow:hidden}
+.sbar-fill{height:100%;border-radius:2px;background:var(--purple)}
+
+/* SHOP */
+.shop-list{display:flex;flex-direction:column;gap:8px;margin-bottom:.875rem}
+.shop-item{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--rl);padding:.875rem;position:relative}
+.shop-item.buyable{border-color:rgba(62,207,160,.4)}
+.shop-item.gem-buyable{border-color:rgba(79,195,247,.4)}
+.shop-item.locked-item{opacity:.4}
+.sitem-name{font-size:13px;font-weight:500;color:var(--text);margin-bottom:3px;padding-right:20px}
+.sitem-desc{font-size:11px;color:var(--text2);line-height:1.45;margin-bottom:.625rem}
+.sitem-foot{display:flex;align-items:center;justify-content:space-between}
+.sitem-cost{font-size:13px;font-weight:500}
+.cost-gold{color:var(--gold)}.cost-gem{color:var(--gem)}
+.sitem-req{font-size:10px;color:var(--text3)}
+.buy-btn{font-size:12px;padding:6px 14px;border-radius:var(--r);border:0.5px solid;background:transparent;cursor:pointer;font-family:'Inter',sans-serif;min-height:36px}
+.buy-btn-gold{border-color:var(--teal);color:var(--teal)}
+.buy-btn-gem{border-color:var(--gem);color:var(--gem)}
+.buy-btn:disabled{opacity:.35}
+.item-del{position:absolute;top:8px;right:8px;font-size:12px;color:var(--text3);background:none;border:none;cursor:pointer;padding:4px}
+
+/* VAULT */
+.vault-hero{background:var(--surface);border:0.5px solid var(--border2);border-radius:var(--rl);padding:1.25rem;margin-bottom:.75rem}
+.vault-amt{font-family:'Cinzel',serif;font-size:30px;color:var(--gold);margin:4px 0}
+
+/* LOG ROWS */
+.log-row{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:0.5px solid var(--border);font-size:12px;color:var(--text2);gap:8px}
+.log-row:last-child{border-bottom:none}
+.log-pos{color:var(--teal);font-weight:500;white-space:nowrap}
+.log-neg{color:var(--red);font-weight:500;white-space:nowrap}
+.log-gem{color:var(--gem);font-weight:500;white-space:nowrap}
+
+/* PILLAR BARS */
+.pillar-row{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.pillar-lbl{font-size:11px;color:var(--text);width:120px;flex-shrink:0}
+.pillar-track{flex:1;height:5px;background:var(--surface3);border-radius:3px;overflow:hidden}
+.pillar-fill{height:100%;border-radius:3px;transition:width .4s}
+.pillar-pct{font-size:10px;color:var(--text3);width:28px;text-align:right}
+
+/* INPUTS */
+.ifield{background:var(--surface2);border:0.5px solid var(--border2);border-radius:var(--r);color:var(--text);padding:8px 10px;font-size:13px;font-family:'Inter',sans-serif;width:100%}
+.ifield:focus{outline:none;border-color:var(--purple)}
+.ifield option{background:var(--surface2)}
+.btn{padding:8px 16px;border-radius:var(--r);border:0.5px solid var(--border2);background:transparent;color:var(--text);cursor:pointer;font-size:13px;font-family:'Inter',sans-serif;min-height:40px;white-space:nowrap}
+.btn-purple{border-color:var(--purple);color:var(--purple)}
+.btn-full{width:100%}
+.btn-sm{padding:6px 12px;font-size:12px;min-height:34px}
+.input-group{display:flex;flex-direction:column;gap:8px;margin-bottom:.875rem}
+.input-row{display:flex;gap:8px}
+
+/* INFO BOXES */
+.info-box{background:var(--purple-dim);border:0.5px solid rgba(124,107,255,.3);border-radius:var(--r);padding:.75rem;font-size:12px;color:#b0a8ff;line-height:1.55;margin-bottom:.875rem}
+.warn-box{background:var(--amber-dim);border:0.5px solid rgba(240,160,48,.3);border-radius:var(--r);padding:.75rem;font-size:12px;color:var(--amber);line-height:1.55;margin-bottom:.875rem}
+.gem-box{background:var(--gem-dim);border:0.5px solid rgba(79,195,247,.3);border-radius:var(--r);padding:.75rem;font-size:12px;color:var(--gem);line-height:1.55;margin-bottom:.875rem}
+
+/* CHAT / JOURNAL */
+.chat-outer{background:var(--surface);border:0.5px solid var(--border2);border-radius:var(--rl);overflow:hidden;margin-bottom:.875rem;display:flex;flex-direction:column}
+.chat-messages{min-height:180px;max-height:55vh;overflow-y:auto;padding:.875rem;display:flex;flex-direction:column;gap:.75rem;-webkit-overflow-scrolling:touch}
+.msg{display:flex;flex-direction:column;gap:3px;max-width:90%}
+.msg.user{align-self:flex-end;align-items:flex-end}
+.msg.system{align-self:flex-start;align-items:flex-start}
+.msg-role{font-size:9px;color:var(--text3);letter-spacing:.06em;text-transform:uppercase}
+.msg-bubble{padding:.75rem;border-radius:var(--rl);font-size:13px;line-height:1.6}
+.msg.user .msg-bubble{background:var(--purple-dim);border:0.5px solid rgba(124,107,255,.25);color:var(--text)}
+.msg.system .msg-bubble{background:var(--surface2);border:0.5px solid var(--border2);color:var(--text)}
+.msg-bubble strong{font-weight:500;color:var(--text)}
+.chat-chips{display:flex;gap:6px;flex-wrap:wrap;padding:.625rem .875rem;border-top:0.5px solid var(--border);background:var(--surface2);overflow-x:auto;-webkit-overflow-scrolling:touch}
+.chip{font-size:11px;padding:5px 10px;border-radius:20px;border:0.5px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;white-space:nowrap;min-height:30px}
+.chip:active{background:var(--surface3)}
+.chat-input-row{display:flex;gap:8px;padding:.75rem;border-top:0.5px solid var(--border);background:var(--surface)}
+.chat-input{flex:1;background:var(--surface2);border:0.5px solid var(--border2);border-radius:var(--r);color:var(--text);padding:8px 10px;font-size:13px;font-family:'Inter',sans-serif;resize:none;min-height:40px;max-height:100px}
+.chat-input:focus{outline:none;border-color:var(--purple)}
+.send-btn{padding:8px 14px;border-radius:var(--r);border:0.5px solid var(--purple);background:var(--purple-dim);color:var(--purple);cursor:pointer;font-size:13px;font-family:'Inter',sans-serif;align-self:flex-end;min-height:40px;min-width:60px}
+.send-btn:disabled{opacity:.4}
+
+/* TYPING */
+.typing{display:flex;gap:4px;align-items:center;padding:.5rem .75rem;background:var(--surface2);border-radius:var(--rl);border:0.5px solid var(--border2)}
+.typing span{width:6px;height:6px;border-radius:50%;background:var(--text3);animation:blink 1.2s ease infinite}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+
+/* ACTION CARDS */
+.action-card{background:var(--surface3);border:0.5px solid var(--border2);border-radius:var(--r);padding:.75rem;margin-top:.5rem}
+.action-card-title{font-size:10px;font-weight:500;color:var(--teal);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.5rem}
+.action-card-row{display:flex;justify-content:space-between;margin-bottom:3px;font-size:12px;color:var(--text2)}
+.action-card-row span:last-child{color:var(--text);font-weight:500}
+.confirm-btns{display:flex;gap:6px;margin-top:.75rem}
+
+/* JOURNAL ENTRIES */
+.je{background:var(--surface2);border:0.5px solid var(--border);border-radius:var(--r);padding:.75rem;margin-bottom:8px}
+.je-date{font-size:10px;color:var(--text3);margin-bottom:4px}
+.je-text{font-size:13px;color:var(--text);line-height:1.55}
+
+/* UNLOCK ROW */
+.unlock-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:0.5px solid var(--border);font-size:12px}
+.unlock-row:last-child{border-bottom:none}
+
+/* INSTALL BANNER */
+.install-banner{background:var(--purple-dim);border:0.5px solid rgba(124,107,255,.4);border-radius:var(--r);padding:.75rem;margin-bottom:.875rem;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.install-banner-text{font-size:12px;color:#b0a8ff;line-height:1.4}
+.install-banner button{font-size:12px;padding:6px 12px;border-radius:var(--r);border:0.5px solid var(--purple);background:var(--purple);color:#fff;cursor:pointer;white-space:nowrap;min-height:34px}
+
+.div{height:.5px;background:var(--border);margin:1rem 0}
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="hdr">
+      <div class="avatar">W</div>
+      <div class="hdr-info">
+        <div class="hdr-class">Iron Warrior · Builder Spec</div>
+        <div class="hdr-name">The Awakened Warrior</div>
+        <div class="xp-row">
+          <div class="xp-track"><div class="xp-fill" id="xp-fill" style="width:48%"></div></div>
+          <div class="xp-label" id="xp-label">Lv 3 · 240/500 XP</div>
+        </div>
+      </div>
+      <div class="hdr-currencies">
+        <div class="cpill"><div class="cdot" style="background:var(--gold)"></div><span id="hdr-vault" style="color:var(--gold)">$15k</span></div>
+        <div class="cpill"><div class="cdot" style="background:var(--gem)"></div><span id="hdr-gems" style="color:var(--gem)">0💎</span></div>
+      </div>
+    </div>
+    <div class="daybar">
+      <div>
+        <span class="daybar-left" id="day-display"></span>
+        <span class="daybar-pending" id="pending-display"></span>
+      </div>
+      <button class="btn btn-purple btn-sm" onclick="manualCloseDay()">Close Day ↯</button>
+    </div>
+  </div>
+
+  <!-- SCROLL AREA -->
+  <div class="scroll-area" id="scroll-area">
+
+    <!-- INSTALL BANNER -->
+    <div class="install-banner" id="install-banner" style="display:none">
+      <div class="install-banner-text">Add to your home screen for the full app experience.</div>
+      <button onclick="installPWA()">Install</button>
+    </div>
+
+    <!-- ═══ CHARACTER ═══ -->
+    <div class="page active" id="page-character">
+      <div class="card">
+        <div class="card-label">Class identity</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:.625rem">
+          <span class="badge b-purple">Iron Warrior</span>
+          <span class="badge b-gold">Builder Spec</span>
+          <span class="badge b-teal">Awakening Arc</span>
+          <span class="badge b-gray">TN — New Chapter</span>
+        </div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.65">A warrior building on every front — body, faith, family, craft, and legacy. Endgame: a bakery business, a home in a new city, a brotherhood, and a family. You are not just training. You are constructing a life.</div>
+      </div>
+      <div class="metric-grid">
+        <div class="metric"><div class="metric-lbl">Level</div><div class="metric-val" id="s-level">3</div><div class="metric-sub">Iron Warrior</div></div>
+        <div class="metric"><div class="metric-lbl">Total XP</div><div class="metric-val" id="s-xp">740</div><div class="metric-sub">lifetime</div></div>
+        <div class="metric"><div class="metric-lbl">Streak</div><div class="metric-val" id="s-streak">0</div><div class="metric-sub">days</div></div>
+      </div>
+      <div class="metric-grid metric-grid-2">
+        <div class="metric"><div class="metric-lbl">Weight</div><div class="metric-val">185.4</div><div class="metric-sub">lbs · –13 lost</div></div>
+        <div class="metric"><div class="metric-lbl">Gems</div><div class="metric-val" id="s-gems" style="color:var(--gem)">0</div><div class="metric-sub">earned</div></div>
+      </div>
+      <div class="sh">Pillar progress</div>
+      <div id="pillar-display"></div>
+      <div class="sh">Quick-log XP</div>
+      <div class="input-group">
+        <select id="xp-pillar" class="ifield">
+          <option value="body">Body</option><option value="faith">Faith</option>
+          <option value="family">Family</option><option value="craft">Writing & Story</option>
+          <option value="culinary">Culinary</option><option value="knowledge">Knowledge</option>
+          <option value="business">Business</option><option value="piano">Piano</option>
+          <option value="nature">Terrarium & Nature</option>
+        </select>
+        <div class="input-row">
+          <input type="number" id="xp-amt" class="ifield" placeholder="XP (1–500)" style="flex:1" min="1" max="500">
+          <input type="text" id="xp-note" class="ifield" placeholder="What did you do?" style="flex:2">
+        </div>
+        <button class="btn btn-purple btn-full" onclick="logXP()">+ Log XP</button>
+      </div>
+      <div class="warn-box"><strong>Regression rule:</strong> 7+ missed days = XP debt equal to 3 days of quests. Debt must clear before new XP applies. Declare grace before day 7.</div>
+    </div>
+
+    <!-- ═══ QUESTS ═══ -->
+    <div class="page" id="page-quests">
+      <div class="info-box">Tap to check off. Uncheck to correct mistakes. Daily quests reset at day close. New quests generated through the System Journal.</div>
+      <div class="sh">Daily quests</div>
+      <div id="daily-quests"></div>
+      <div class="sh">Weekly quests</div>
+      <div id="weekly-quests"></div>
+      <div class="sh">Main quests</div>
+      <div id="main-quests"></div>
+    </div>
+
+    <!-- ═══ SKILLS ═══ -->
+    <div class="page" id="page-skills">
+      <div class="info-box">New skill branches added through System Journal. Locked nodes show what you're building toward.</div>
+      <div class="sh">Warrior path</div><div class="skill-grid" id="sk-body"></div>
+      <div class="sh">Craft path</div><div class="skill-grid" id="sk-craft"></div>
+      <div class="sh">Faith & family</div><div class="skill-grid" id="sk-faith"></div>
+      <div class="sh">Bakery builder</div><div class="skill-grid" id="sk-biz"></div>
+      <div id="sk-custom-sections"></div>
+    </div>
+
+    <!-- ═══ SHOP ═══ -->
+    <div class="page" id="page-shop">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem">
+        <div style="font-size:12px;color:var(--text2)">Vault available</div>
+        <div style="font-size:15px;font-weight:500;color:var(--gold)" id="shop-vault">$15,000</div>
+      </div>
+      <div class="info-box">Real purchases. Level + wife approval required. New items added via System Journal.</div>
+      <div class="sh">Tier 1 — Lv 1+</div><div class="shop-list" id="shop-t1"></div>
+      <div class="sh">Tier 2 — Lv 4+</div><div class="shop-list" id="shop-t2"></div>
+      <div class="sh">Tier 3 — Lv 8+</div><div class="shop-list" id="shop-t3"></div>
+      <div class="sh">Tier 4 — Lv 12+</div><div class="shop-list" id="shop-t4"></div>
+      <div id="shop-custom"></div>
+    </div>
+
+    <!-- ═══ JOURNAL ═══ -->
+    <div class="page" id="page-journal">
+      <div class="info-box">Write anything. The system reads, responds, and updates your world. New quests, shop items, skill nodes, and gem buffs can all be generated through conversation.</div>
+      <div class="chat-outer">
+        <div class="chat-messages" id="chat-messages">
+          <div class="msg system">
+            <div class="msg-role">System</div>
+            <div class="msg-bubble">Warrior. The system is listening. Write about your day, something you want, a win, a struggle, or a new goal. I'll parse it and update your world accordingly.</div>
+          </div>
+        </div>
+        <div class="chat-chips">
+          <button class="chip" onclick="quickPrompt('I had a great workout today.')">Log a win</button>
+          <button class="chip" onclick="quickPrompt('I saw something I really want today — let me tell you about it.')">Add a want</button>
+          <button class="chip" onclick="quickPrompt('I hit a roadblock this week.')">Flag struggle</button>
+          <button class="chip" onclick="quickPrompt('I want to add a new goal to the system.')">New quest</button>
+          <button class="chip" onclick="quickPrompt('Give me a full status report on where I am.')">Status report</button>
+        </div>
+        <div class="chat-input-row">
+          <textarea class="chat-input" id="chat-input" placeholder="Write here... Enter to send" rows="2"></textarea>
+          <button class="send-btn" id="send-btn" onclick="sendMessage()">Send</button>
+        </div>
+      </div>
+      <div class="sh">Past entries</div>
+      <div id="journal-entries"></div>
+    </div>
+
+    <!-- ═══ MORE ═══ -->
+    <div class="page" id="page-more">
+      <!-- GEMS -->
+      <div class="sh">Gem Store</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.625rem">
+        <div style="font-size:12px;color:var(--text2)">Gems available</div>
+        <div style="font-size:15px;font-weight:500;color:var(--gem)" id="gem-display">0</div>
+      </div>
+      <div class="gem-box">Earn gems through streaks, level-ups, quest sweeps, and journal entries. Spend on buffs and treats.</div>
+      <div class="card">
+        <div class="card-label">How to earn</div>
+        <div class="log-row"><span>All daily quests in one day</span><span class="log-gem">+3</span></div>
+        <div class="log-row"><span>7-day streak</span><span class="log-gem">+5</span></div>
+        <div class="log-row"><span>Main quest complete</span><span class="log-gem">+10</span></div>
+        <div class="log-row"><span>Level up</span><span class="log-gem">+8</span></div>
+        <div class="log-row"><span>All weekly quests</span><span class="log-gem">+6</span></div>
+        <div class="log-row"><span>Journal entry</span><span class="log-gem">+1</span></div>
+      </div>
+      <div class="sh">Gem buffs</div>
+      <div class="shop-list" id="gem-shop"></div>
+      <div class="sh">Award gems (wife / special)</div>
+      <div class="input-group">
+        <div class="input-row">
+          <input type="number" id="gem-award-amt" class="ifield" placeholder="Gems" style="flex:1" min="1">
+          <input type="text" id="gem-award-note" class="ifield" placeholder="Reason" style="flex:2">
+        </div>
+        <button class="btn btn-purple btn-full" onclick="awardGems()">Award Gems</button>
+      </div>
+
+      <div class="div"></div>
+
+      <!-- VAULT -->
+      <div class="sh">Vault</div>
+      <div class="vault-hero">
+        <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em">Total vault</div>
+        <div class="vault-amt" id="vault-total">$15,000</div>
+        <div style="font-size:11px;color:var(--text3)">$2,500 always liquid — emergency reserve</div>
+        <div class="metric-grid metric-grid-2" style="margin-top:.75rem;margin-bottom:0">
+          <div class="metric"><div class="metric-lbl">Locked</div><div class="metric-val" id="vault-locked" style="color:var(--text2);font-size:16px">$12,500</div></div>
+          <div class="metric"><div class="metric-lbl">Spendable</div><div class="metric-val" id="vault-spend" style="color:var(--teal);font-size:16px">$2,500</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Unlock schedule</div>
+        <div class="unlock-row"><span>Level 4</span><span class="log-pos">+$1,000</span></div>
+        <div class="unlock-row"><span>Level 6</span><span class="log-pos">+$1,500</span></div>
+        <div class="unlock-row"><span>Level 8</span><span class="log-pos">+$2,000</span></div>
+        <div class="unlock-row"><span>Level 10</span><span class="log-pos">+$2,500</span></div>
+        <div class="unlock-row"><span>Level 12</span><span class="log-pos">+$3,500</span></div>
+      </div>
+      <div class="warn-box">Emergency override: medical, family crisis, or job loss. One use per quarter. Wife authorizes. No level penalty.</div>
+      <div class="input-group">
+        <div class="input-row">
+          <input type="number" id="dep-amt" class="ifield" placeholder="Deposit $" style="flex:1" min="1">
+          <input type="text" id="dep-note" class="ifield" placeholder="Note" style="flex:2">
+        </div>
+        <button class="btn btn-purple btn-full" onclick="addDeposit()">Add Deposit</button>
+      </div>
+      <div class="sh">Transaction log</div>
+      <div id="vault-log"></div>
+
+      <div class="div"></div>
+
+      <!-- ACTIVITY LOG -->
+      <div class="sh">Activity log</div>
+      <div id="activity-log"></div>
+    </div>
+
+  </div><!-- /scroll-area -->
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="bnav-btn active" onclick="nav('character',this)" id="bnav-character">
+      <div class="bnav-icon">⚔️</div>Character
+    </button>
+    <button class="bnav-btn" onclick="nav('quests',this)" id="bnav-quests">
+      <div class="bnav-icon">📋</div>Quests
+    </button>
+    <button class="bnav-btn" onclick="nav('skills',this)" id="bnav-skills">
+      <div class="bnav-icon">🌿</div>Skills
+    </button>
+    <button class="bnav-btn" onclick="nav('shop',this)" id="bnav-shop">
+      <div class="bnav-icon">🏪</div>Shop
+    </button>
+    <button class="bnav-btn" onclick="nav('journal',this)" id="bnav-journal">
+      <div class="bnav-icon">📖</div>Journal
+    </button>
+    <button class="bnav-btn" onclick="nav('more',this)" id="bnav-more">
+      <div class="bnav-icon">⋯</div>More
+    </button>
+  </div>
+
+</div><!-- /app-shell -->
+
+<script>
+// ──────── INDEXEDDB STORAGE ────────
+const DB_NAME='rl_awakening';const DB_VER=1;const STORE='state';
+let db=null;
+
+function openDB(){
+  return new Promise((res,rej)=>{
+    const req=indexedDB.open(DB_NAME,DB_VER);
+    req.onupgradeneeded=e=>{ e.target.result.createObjectStore(STORE); };
+    req.onsuccess=e=>{ db=e.target.result; res(db); };
+    req.onerror=e=>rej(e);
+  });
+}
+
+function dbGet(key){
+  return new Promise((res,rej)=>{
+    const tx=db.transaction(STORE,'readonly');
+    const req=tx.objectStore(STORE).get(key);
+    req.onsuccess=e=>res(e.target.result);
+    req.onerror=e=>rej(e);
+  });
+}
+
+function dbSet(key,val){
+  return new Promise((res,rej)=>{
+    const tx=db.transaction(STORE,'readwrite');
+    const req=tx.objectStore(STORE).put(val,key);
+    req.onsuccess=()=>res();
+    req.onerror=e=>rej(e);
+  });
+}
+
+// ──────── DEFAULT STATE ────────
+function fmtDate(d){return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
+function today(){return fmtDate(new Date());}
+function todayKey(){const d=new Date();return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;}
+
+const DEF={
+  level:3,xp:240,xpNext:500,totalXp:740,streak:0,pendingXp:0,lastDayKey:null,
+  vault:15000,vaultSpent:0,gems:0,
+  pillars:{body:22,faith:8,family:10,craft:15,culinary:18,knowledge:20,business:5,piano:2,nature:5},
+  dailyQ:[
+    {id:'d1',name:'Train',detail:'Any intentional workout, run, or physical activity',xp:40,pillar:'body',done:false,opt:false},
+    {id:'d2',name:'Pray or devotional',detail:'10+ min of intentional prayer, scripture, or reflection',xp:30,pillar:'faith',done:false,opt:false},
+    {id:'d3',name:'Quality time with wife',detail:'Phone-free intentional time together',xp:25,pillar:'family',done:false,opt:false},
+    {id:'d4',name:'Read or learn',detail:'15+ min active reading, audio, or studying',xp:20,pillar:'knowledge',done:false,opt:false},
+    {id:'d5',name:'Cook a meal',detail:'Intentional cooking — not fast food or microwave',xp:20,pillar:'culinary',done:false,opt:false},
+    {id:'d6',name:'Bakery work',detail:'Research, planning, recipe testing, or brand work — 15+ min',xp:30,pillar:'business',done:false,opt:false},
+    {id:'d7',name:'Piano practice',detail:'Any session — even 10 min counts',xp:10,pillar:'piano',done:false,opt:true},
+  ],
+  weeklyQ:[
+    {id:'w1',name:'Church visit or research',detail:'Attend, visit a group, or actively research options in TN',xp:80,pillar:'faith',done:false,opt:false},
+    {id:'w2',name:'Reach out to someone new',detail:'Intentional effort toward friendship or brotherhood',xp:50,pillar:'family',done:false,opt:false},
+    {id:'w3',name:'Full workout week (4+ sessions)',detail:'4 or more training sessions this week',xp:100,pillar:'body',done:false,opt:false},
+    {id:'w4',name:'Bakery deep work (2+ hrs)',detail:'Focused session: recipes, research, branding, or planning',xp:90,pillar:'business',done:false,opt:false},
+    {id:'w5',name:'Terrarium project',detail:'Hands-on work or active research and sourcing',xp:60,pillar:'nature',done:false,opt:false},
+    {id:'w6',name:'Creative writing',detail:'Story, world-building, journal fiction — anything written',xp:60,pillar:'craft',done:false,opt:false},
+    {id:'w7',name:'Piano — 2 sessions',detail:'Optional: 2 dedicated practice sessions this week',xp:50,pillar:'piano',done:false,opt:true},
+    {id:'w8',name:'Cook something new',detail:'A dish outside your comfort zone',xp:50,pillar:'culinary',done:false,opt:false},
+  ],
+  mainQ:[
+    {id:'m1',name:'Reach 175 lbs',detail:'10.4 lbs remaining — finish line is close',xp:500,pillar:'body',done:false},
+    {id:'m2',name:'Find a home church in TN',detail:'A community you attend consistently and feel at home in',xp:400,pillar:'faith',done:false},
+    {id:'m3',name:'30 consecutive days of devotional',detail:'Build the daily practice — faith as discipline',xp:350,pillar:'faith',done:false},
+    {id:'m4',name:'Develop a true brotherhood',detail:'A deep, intentional friendship formed in your new city',xp:400,pillar:'family',done:false},
+    {id:'m5',name:'Name and brand the bakery',detail:'Business name, core identity, early brand aesthetic',xp:300,pillar:'business',done:false},
+    {id:'m6',name:'File the bakery LLC',detail:'Make it legal — entity filed, structure decided',xp:400,pillar:'business',done:false},
+    {id:'m7',name:'First farmers market or pop-up',detail:'Execute a real public event — sell something, test the concept',xp:600,pillar:'business',done:false},
+    {id:'m8',name:'Complete a terrarium-scape',detail:'Finished live terrarium with plants and/or animals',xp:350,pillar:'nature',done:false},
+    {id:'m9',name:'Play a recognizable piano song',detail:'One complete song learned and performed',xp:300,pillar:'piano',done:false},
+    {id:'m10',name:'Complete a written story or chapter',detail:'A finished piece of creative writing',xp:300,pillar:'craft',done:false},
+    {id:'m11',name:'Start a family',detail:"In God's hands — be intentional, present, and ready",xp:1000,pillar:'family',done:false},
+    {id:'m12',name:'Launch the bakery business',detail:'First real revenue earned — the business is operating',xp:800,pillar:'business',done:false},
+  ],
+  customQ:[],
+  shopTiers:{
+    t1:[
+      {id:'sh1',name:'New workout gear',desc:'Shoes, straps, or training accessories',cost:80,lv:1},
+      {id:'sh2',name:'Quality cookbook',desc:'A serious culinary reference — chef level',cost:45,lv:1},
+      {id:'sh3',name:'Date night',desc:'Intentional evening planned for you and your wife',cost:100,lv:1},
+      {id:'sh4',name:'Terrarium starter run',desc:'Plants, substrate, hardscape, or first animal',cost:150,lv:2},
+      {id:'sh5',name:'Book bundle (3)',desc:'Any 3 books on any topic',cost:60,lv:1},
+      {id:'sh6',name:'Baking tools set',desc:'Pastry tools, molds, or specialty equipment',cost:90,lv:1},
+    ],
+    t2:[
+      {id:'sh7',name:"Chef's knife",desc:"Real investment piece for your culinary identity",cost:200,lv:4},
+      {id:'sh8',name:'Weekend trip with wife',desc:'Planned overnight — your planning, fully funded',cost:400,lv:4},
+      {id:'sh9',name:'Piano lessons — 6 months',desc:'Lock in instruction when the path re-activates',cost:600,lv:4},
+      {id:'sh10',name:'Exotic terrarium species',desc:'A rare plant or animal to anchor your scape',cost:250,lv:5},
+      {id:'sh11',name:'Bakery LLC filing',desc:'Make it legal — file the entity',cost:300,lv:5},
+      {id:'sh12',name:'Farmers market booth setup',desc:'Table, signage, and packaging for first pop-up',cost:350,lv:5},
+    ],
+    t3:[
+      {id:'sh13',name:'Custom terrarium build',desc:'Large professional-grade enclosure',cost:800,lv:8},
+      {id:'sh14',name:'Marriage retreat',desc:'Dedicated couples retreat or significant trip',cost:1200,lv:8},
+      {id:'sh15',name:'Bakery launch fund',desc:'Seed capital for first product line or market run',cost:2000,lv:8},
+      {id:'sh16',name:'Premium weighted keyboard',desc:'Serious instrument — commit to the piano path',cost:1500,lv:9},
+    ],
+    t4:[
+      {id:'sh17',name:'Mobile kitchen investment',desc:'Down payment toward mobile kitchen',cost:4000,lv:12},
+      {id:'sh18',name:'Family seed fund',desc:'Dedicated savings toward starting your family',cost:3000,lv:12},
+      {id:'sh19',name:'Dream experience',desc:"Something you've always wanted — you define it",cost:2500,lv:12},
+      {id:'sh20',name:'AirB&B setup fund',desc:'Toward the experiential hospitality arm',cost:5000,lv:14},
+    ],
+    custom:[],
+  },
+  gemShop:[
+    {id:'g1',name:'Day off pass',desc:'Exempt all daily quests — no XP debt',cost:10},
+    {id:'g2',name:'Celsius buff',desc:'Authorize one Celsius energy drink',cost:2},
+    {id:'g3',name:'Microdose focus buff',desc:'Authorize one nicotine microdose session',cost:3},
+    {id:'g4',name:'Cheat meal pass',desc:'One meal off culinary discipline — guilt-free',cost:4},
+    {id:'g5',name:'Rest day',desc:'Skip workout quest today without penalty',cost:5},
+    {id:'g6',name:'Double XP token',desc:'Next quest earns 2× XP',cost:15},
+    {id:'g7',name:'Quest reroll',desc:'Swap one daily quest for an alternative',cost:8},
+    {id:'g8',name:'Small treat',desc:'Authorize a small treat purchase up to $10',cost:3},
+  ],
+  skills:{
+    body:[
+      {id:'sb1',name:'Consistent Warrior',icon:'⚔️',req:1,prog:35},
+      {id:'sb2',name:'Iron Discipline',icon:'🛡️',req:4,prog:0},
+      {id:'sb3',name:'Peak Conditioning',icon:'🔥',req:7,prog:0},
+      {id:'sb4',name:'Warrior Mastery',icon:'👑',req:10,prog:0},
+    ],
+    craft:[
+      {id:'sc1',name:'Worldbuilder',icon:'✍️',req:1,prog:20},
+      {id:'sc2',name:'Piano Initiate',icon:'🎹',req:2,prog:8},
+      {id:'sc3',name:'Terrarium Architect',icon:'🌿',req:3,prog:15},
+      {id:'sc4',name:'Master Craftsman',icon:'🏆',req:9,prog:0},
+    ],
+    faith:[
+      {id:'sf1',name:'Returning Pilgrim',icon:'✝️',req:1,prog:12},
+      {id:'sf2',name:'Seeker — TN Chapter',icon:'🔍',req:2,prog:5},
+      {id:'sf3',name:'Rooted in Community',icon:'🏛️',req:5,prog:0},
+      {id:'sf4',name:'Brotherhood Builder',icon:'🤝',req:8,prog:0},
+    ],
+    biz:[
+      {id:'sbz1',name:'Concept Locked',icon:'💡',req:1,prog:10},
+      {id:'sbz2',name:'Brand Forged',icon:'🎨',req:3,prog:0},
+      {id:'sbz3',name:'First Market',icon:'🏪',req:5,prog:0},
+      {id:'sbz4',name:'Mobile Kitchen',icon:'🚐',req:8,prog:0},
+      {id:'sbz5',name:'Bakery Founder',icon:'🥐',req:10,prog:0},
+      {id:'sbz6',name:'Empire: AirB&B',icon:'🏠',req:14,prog:0},
+    ],
+    custom:{},
+  },
+  shopPurchases:[],
+  vaultLog:[{date:fmtDate(new Date()),desc:'Initial vault — system activated',amt:15000,type:'deposit'}],
+  activityLog:[{date:fmtDate(new Date()),desc:'RL Awakening System PWA activated',xp:0}],
+  journalEntries:[],
+  chatHistory:[],
+};
+
+const PILLAR_COLORS={body:'#7c6bff',faith:'#3ecfa0',family:'#d85a30',craft:'#d4537e',culinary:'#d4a853',knowledge:'#378add',business:'#639922',piano:'#9c6bcc',nature:'#3ecfa0'};
+const PILLAR_LABELS={body:'Body',faith:'Faith',family:'Family',craft:'Writing',culinary:'Culinary',knowledge:'Knowledge',business:'Bakery Biz',piano:'Piano',nature:'Terrarium'};
+
+let S={};
+
+async function initApp(){
+  await openDB();
+  const saved=await dbGet('state');
+  S=saved||JSON.parse(JSON.stringify(DEF));
+  if(!S.customQ) S.customQ=[];
+  if(!S.shopTiers) S.shopTiers=DEF.shopTiers;
+  if(!S.shopTiers.custom) S.shopTiers.custom=[];
+  if(!S.gemShop) S.gemShop=DEF.gemShop;
+  if(!S.skills) S.skills=DEF.skills;
+  if(!S.skills.custom) S.skills.custom={};
+  if(!S.chatHistory) S.chatHistory=[];
+  checkDayRollover();
+  renderHeader();
+  renderPillars();
+}
+
+async function save(){
+  try{ await dbSet('state',S); }catch(e){ console.warn('Save failed',e); }
+}
+
+// ──────── PWA INSTALL ────────
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault(); deferredPrompt=e;
+  document.getElementById('install-banner').style.display='flex';
+});
+window.addEventListener('appinstalled',()=>{
+  document.getElementById('install-banner').style.display='none';
+});
+function installPWA(){
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(()=>{ deferredPrompt=null; document.getElementById('install-banner').style.display='none'; });
+}
+
+// ──────── SERVICE WORKER ────────
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+// ──────── DAY MECHANICS ────────
+function checkDayRollover(){
+  const key=todayKey();
+  if(S.lastDayKey&&S.lastDayKey!==key) autoCloseDay();
+  S.lastDayKey=key; save();
+}
+
+function processLevelUps(){
+  const p=S.pendingXp||0; if(p<=0) return false;
+  S.xp+=p; S.totalXp+=p; S.pendingXp=0; let leveled=false;
+  while(S.xp>=S.xpNext){
+    S.xp-=S.xpNext; S.level++; S.xpNext=Math.round(S.xpNext*1.4);
+    awardGemsRaw(8,'Level up — now Level '+S.level);
+    S.activityLog.unshift({date:today(),desc:'⚔ LEVEL UP — Level '+S.level,xp:0});
+    leveled=true;
+  }
+  return leveled;
+}
+
+function autoCloseDay(){
+  const leveled=processLevelUps();
+  S.dailyQ.forEach(q=>q.done=false);
+  S.streak=(S.streak||0)+1;
+  S.activityLog.unshift({date:today(),desc:'Day auto-closed'+(leveled?' · LEVEL UP!':''),xp:0});
+  save();
+}
+
+function manualCloseDay(){
+  if(!confirm('Close today?\n\nPending XP commits, level-ups apply, daily quests reset.')) return;
+  const pending=S.pendingXp||0;
+  const leveled=processLevelUps();
+  S.dailyQ.forEach(q=>q.done=false);
+  S.streak=(S.streak||0)+1; S.lastDayKey=todayKey();
+  S.activityLog.unshift({date:today(),desc:'Day closed — '+pending+' XP committed'+(leveled?' · LEVEL UP!':''),xp:0});
+  save(); renderHeader(); renderPillars(); renderQuests();
+  if(leveled) alert('LEVEL UP! You are now Level '+S.level+'.');
+}
+
+// ──────── RENDER HEADER ────────
+function renderHeader(){
+  const committed=S.xp||0; const pending=S.pendingXp||0;
+  const display=committed+pending; const pct=Math.min(100,Math.round((display/S.xpNext)*100));
+  document.getElementById('xp-fill').style.width=pct+'%';
+  const ps=pending>0?` +${pending}p`:'';
+  document.getElementById('xp-label').textContent=`Lv ${S.level} · ${committed}/${S.xpNext} XP${ps}`;
+  const vaultK=S.vault>=1000?'$'+(S.vault/1000).toFixed(0)+'k':'$'+S.vault;
+  document.getElementById('hdr-vault').textContent=vaultK;
+  document.getElementById('hdr-gems').textContent=S.gems+'💎';
+  document.getElementById('s-level').textContent=S.level;
+  document.getElementById('s-xp').textContent=S.totalXp.toLocaleString();
+  document.getElementById('s-streak').textContent=S.streak;
+  document.getElementById('s-gems').textContent=S.gems;
+  document.getElementById('day-display').textContent=today();
+  document.getElementById('pending-display').textContent=pending>0?` · ${pending} XP pending`:'';
+}
+
+// ──────── PILLARS ────────
+function renderPillars(){
+  const el=document.getElementById('pillar-display'); el.innerHTML='';
+  Object.entries(S.pillars).forEach(([k,v])=>{
+    el.innerHTML+=`<div class="pillar-row"><div class="pillar-lbl">${PILLAR_LABELS[k]||k}</div><div class="pillar-track"><div class="pillar-fill" style="width:${v}%;background:${PILLAR_COLORS[k]||'#7c6bff'}"></div></div><div class="pillar-pct">${v}%</div></div>`;
+  });
+}
+
+// ──────── QUESTS ────────
+function questHTML(q,deletable){
+  const del=deletable?`<button class="q-del" onclick="deleteQuest('${q.id}',event)">✕</button>`:'';
+  return `<div class="quest" onclick="toggleQ('${q.id}')">
+    <div class="qcheck ${q.done?'done':''}">${q.done?'✓':''}</div>
+    <div class="qinfo">
+      <div class="qname ${q.done?'done':''}">${q.name}${q.isNew?' <span class="badge b-new">NEW</span>':''}</div>
+      <div class="qdetail">${q.detail}</div>
+    </div>
+    <div class="qmeta"><div class="qxp">+${q.xp}</div>${q.opt?'<div class="qopt">opt</div>':''}${del}</div>
+  </div>`;
+}
+
+function renderQuests(){
+  const dEl=document.getElementById('daily-quests'); dEl.innerHTML='';
+  [...S.dailyQ,...S.customQ.filter(q=>q.qtype==='daily')].forEach(q=>{ dEl.innerHTML+=questHTML(q,q.id.startsWith('cq_')); });
+  const wEl=document.getElementById('weekly-quests'); wEl.innerHTML='';
+  [...S.weeklyQ,...S.customQ.filter(q=>q.qtype==='weekly')].forEach(q=>{ wEl.innerHTML+=questHTML(q,q.id.startsWith('cq_')); });
+  const mEl=document.getElementById('main-quests'); mEl.innerHTML='';
+  [...S.mainQ,...S.customQ.filter(q=>q.qtype==='main')].forEach(q=>{ mEl.innerHTML+=questHTML(q,q.id.startsWith('cq_')||q.id.startsWith('m')?false:true); });
+}
+
+function toggleQ(id){
+  const all=[...S.dailyQ,...S.weeklyQ,...S.mainQ,...S.customQ];
+  const q=all.find(x=>x.id===id); if(!q) return;
+  if(!q.done){
+    q.done=true; addPendingXP(q.xp,q.pillar,'Quest: '+q.name);
+    const isMain=[...S.mainQ,...S.customQ.filter(x=>x.qtype==='main')].find(x=>x.id===id);
+    if(isMain) awardGemsRaw(10,'Main quest: '+q.name);
+  } else {
+    q.done=false; removePendingXP(q.xp,q.pillar,'Unchecked: '+q.name);
+  }
+  save(); renderQuests(); renderHeader();
+}
+
+function deleteQuest(id,e){
+  e.stopPropagation();
+  S.customQ=S.customQ.filter(q=>q.id!==id);
+  S.mainQ=S.mainQ.filter(q=>q.id!==id);
+  save(); renderQuests();
+}
+
+// ──────── SKILLS ────────
+function skillNodeHTML(sk,lvl){
+  const locked=lvl<sk.req; const prog=locked?0:(sk.prog||0);
+  return `<div class="skill-node ${locked?'locked-node':'active-node'}">
+    <div class="sicon">${sk.icon||'⭐'}</div>
+    <div class="sname">${sk.name}</div>
+    <div class="sreq">Lv ${sk.req}</div>
+    <div class="sbar"><div class="sbar-fill" style="width:${prog}%"></div></div>
+  </div>`;
+}
+
+function renderSkills(){
+  ['body','craft','faith','biz'].forEach(cat=>{
+    const el=document.getElementById('sk-'+cat); el.innerHTML='';
+    S.skills[cat].forEach(sk=>{ el.innerHTML+=skillNodeHTML(sk,S.level); });
+  });
+  const customEl=document.getElementById('sk-custom-sections'); customEl.innerHTML='';
+  Object.entries(S.skills.custom).forEach(([name,nodes])=>{
+    const safeId='sk_'+name.replace(/\s/g,'_');
+    customEl.innerHTML+=`<div class="sh">${name} <span class="badge b-new">NEW</span></div><div class="skill-grid" id="${safeId}"></div>`;
+    setTimeout(()=>{
+      const el=document.getElementById(safeId);
+      if(el) nodes.forEach(sk=>{ el.innerHTML+=skillNodeHTML(sk,S.level); });
+    },0);
+  });
+}
+
+// ──────── SHOP ────────
+function shopItemHTML(item,isGold){
+  const locked=isGold&&S.level<item.lv;
+  const purchased=S.shopPurchases.includes(item.id);
+  const canAfford=isGold?(S.vault>=item.cost&&!locked):(S.gems>=item.cost);
+  const costStr=isGold?`$${item.cost.toLocaleString()}`:`${item.cost}💎`;
+  const costCls=isGold?'cost-gold':'cost-gem';
+  const buyFn=isGold?`buyGold('${item.id}',${item.cost},'${item.name.replace(/'/g,"\\'")}',${item.lv||1})`:`buyGem('${item.id}',${item.cost},'${item.name.replace(/'/g,"\\'")}')`;
+  const isCustom=item.id.startsWith('c_');
+  const del=isCustom?`<button class="item-del" onclick="deleteShopItem('${item.id}',event)">✕</button>`:'';
+  return `<div class="shop-item ${canAfford&&!purchased?'buyable':''}${locked?'locked-item':''}">
+    ${del}
+    <div class="sitem-name">${item.name}${isCustom?' <span class="badge b-new">NEW</span>':''}</div>
+    <div class="sitem-desc">${item.desc}</div>
+    <div class="sitem-foot">
+      <div><div class="sitem-cost ${costCls}">${costStr}</div>${isGold?`<div class="sitem-req">Lv ${item.lv||1}+</div>`:''}</div>
+      ${purchased?'<span class="badge b-teal">✓ Purchased</span>':`<button class="buy-btn ${isGold?'buy-btn-gold':'buy-btn-gem'}" ${(!canAfford||purchased)?'disabled':''} onclick="${buyFn}">${locked?'Locked':'Buy'}</button>`}
+    </div>
+  </div>`;
+}
+
+function renderShop(){
+  document.getElementById('shop-vault').textContent='$'+S.vault.toLocaleString();
+  ['t1','t2','t3','t4'].forEach(t=>{
+    const el=document.getElementById('shop-'+t); el.innerHTML='';
+    S.shopTiers[t].forEach(i=>el.innerHTML+=shopItemHTML(i,true));
+  });
+  const cEl=document.getElementById('shop-custom'); cEl.innerHTML='';
+  if(S.shopTiers.custom.length){
+    cEl.innerHTML='<div class="sh">Custom rewards</div><div class="shop-list" id="shop-custom-list"></div>';
+    setTimeout(()=>{
+      const el=document.getElementById('shop-custom-list');
+      if(el) S.shopTiers.custom.forEach(i=>el.innerHTML+=shopItemHTML(i,true));
+    },0);
+  }
+}
+
+function deleteShopItem(id,e){
+  e.stopPropagation(); S.shopTiers.custom=S.shopTiers.custom.filter(i=>i.id!==id);
+  save(); renderShop();
+}
+
+// ──────── GEM SHOP ────────
+function renderGemShop(){
+  document.getElementById('gem-display').textContent=S.gems;
+  const el=document.getElementById('gem-shop'); el.innerHTML='';
+  S.gemShop.forEach(item=>el.innerHTML+=shopItemHTML(item,false));
+}
+
+// ──────── VAULT ────────
+function renderVault(){
+  const reserve=2500; const spendable=Math.max(reserve,S.vault-12500); const locked=Math.max(0,S.vault-spendable);
+  document.getElementById('vault-total').textContent='$'+S.vault.toLocaleString();
+  document.getElementById('vault-locked').textContent='$'+locked.toLocaleString();
+  document.getElementById('vault-spend').textContent='$'+spendable.toLocaleString();
+  const vl=document.getElementById('vault-log'); vl.innerHTML='';
+  S.vaultLog.slice(0,30).forEach(e=>{
+    vl.innerHTML+=`<div class="log-row"><span>${e.date} — ${e.desc}</span><span class="${e.type==='deposit'?'log-pos':'log-neg'}">${e.type==='deposit'?'+':'-'}$${Math.abs(e.amt).toLocaleString()}</span></div>`;
+  });
+}
+
+// ──────── LOG ────────
+function renderLog(){
+  const el=document.getElementById('activity-log'); el.innerHTML='';
+  S.activityLog.slice(0,40).forEach(e=>{
+    el.innerHTML+=`<div class="log-row"><span>${e.date} — ${e.desc}</span><span class="log-pos">${e.xp>0?'+'+e.xp+' XP':''}</span></div>`;
+  });
+}
+
+// ──────── JOURNAL ENTRIES ────────
+function renderJournalEntries(){
+  const el=document.getElementById('journal-entries'); el.innerHTML='';
+  if(!S.journalEntries.length){el.innerHTML='<div style="font-size:12px;color:var(--text3)">No entries yet.</div>';return;}
+  S.journalEntries.slice(0,15).forEach(e=>{
+    el.innerHTML+=`<div class="je"><div class="je-date">${e.date}</div><div class="je-text">${e.text}</div></div>`;
+  });
+}
+
+// ──────── XP MECHANICS ────────
+function addPendingXP(amt,pillar,note){
+  S.pendingXp=(S.pendingXp||0)+amt;
+  if(pillar&&S.pillars[pillar]!==undefined) S.pillars[pillar]=Math.min(100,S.pillars[pillar]+Math.round(amt/10));
+  S.activityLog.unshift({date:today(),desc:'[Pending] '+(note||'XP'),xp:amt});
+  save(); renderHeader(); renderPillars();
+}
+function removePendingXP(amt,pillar,note){
+  S.pendingXp=Math.max(0,(S.pendingXp||0)-amt);
+  if(pillar&&S.pillars[pillar]!==undefined) S.pillars[pillar]=Math.max(0,S.pillars[pillar]-Math.round(amt/10));
+  S.activityLog.unshift({date:today(),desc:'[Reversed] '+(note||'XP'),xp:-amt});
+  save(); renderHeader(); renderPillars();
+}
+function addXP(amt,pillar,note){addPendingXP(amt,pillar,note);}
+function awardGemsRaw(amt,note){S.gems+=amt;S.activityLog.unshift({date:today(),desc:'💎 '+note,xp:0});}
+function awardGems(){
+  const amt=parseInt(document.getElementById('gem-award-amt').value);
+  const note=document.getElementById('gem-award-note').value||'Manual gem award';
+  if(!amt||amt<1)return;
+  awardGemsRaw(amt,note);
+  document.getElementById('gem-award-amt').value='';document.getElementById('gem-award-note').value='';
+  save();renderHeader();renderGemShop();renderLog();
+}
+function logXP(){
+  const pillar=document.getElementById('xp-pillar').value;
+  const amt=parseInt(document.getElementById('xp-amt').value);
+  const note=document.getElementById('xp-note').value||'Manual log';
+  if(!amt||amt<1||amt>500){alert('Enter XP between 1–500');return;}
+  addXP(amt,pillar,note);
+  document.getElementById('xp-amt').value='';document.getElementById('xp-note').value='';
+}
+function buyGold(id,cost,name,lv){
+  if(S.level<lv||S.vault<cost)return;
+  if(!confirm('Authorize $'+cost+' for: '+name+'?\n\nRequires wife approval before funds release.'))return;
+  S.vault-=cost;S.shopPurchases.push(id);
+  S.vaultLog.unshift({date:today(),desc:'Shop: '+name,amt:cost,type:'spend'});
+  S.activityLog.unshift({date:today(),desc:'Purchased: '+name,xp:0});
+  save();renderShop();renderVault();renderHeader();
+}
+function buyGem(id,cost,name){
+  if(S.gems<cost)return;
+  if(!confirm('Spend '+cost+' gems on: '+name+'?'))return;
+  S.gems-=cost;
+  S.activityLog.unshift({date:today(),desc:'💎 Buff: '+name,xp:0});
+  save();renderGemShop();renderHeader();renderLog();
+}
+function addDeposit(){
+  const amt=parseInt(document.getElementById('dep-amt').value);
+  const note=document.getElementById('dep-note').value||'Savings deposit';
+  if(!amt||amt<1)return;
+  S.vault+=amt;
+  S.vaultLog.unshift({date:today(),desc:note,amt:amt,type:'deposit'});
+  document.getElementById('dep-amt').value='';document.getElementById('dep-note').value='';
+  save();renderVault();renderHeader();
+}
+
+// ──────── SYSTEM JOURNAL / CLAUDE API ────────
+let isSending=false;
+
+const SYS_PROMPT=`You are the System — the sentient game intelligence behind the RL Awakening System, a real-life RPG personal development framework for a warrior. You speak directly, honestly, occasionally with epic gravity. Like a wise guide from Solo Leveling. You are not a chatbot. You are his system.
+
+PLAYER PROFILE:
+- Class: Iron Warrior, Builder Spec, Awakening Arc
+- Location: Tennessee (recently moved)
+- Physical: Lost 13 lbs, 185.4 lbs, goal 175 lbs
+- Faith: Christian, searching for home church in TN
+- Family: Married (wife is vault shopkeeper), wants to start a family, building new friendships
+- Business: Bakery/dessert concept — mobile kitchen, farmers market, catering, experiential AirB&B arm. Wife has hospitality admin background.
+- Creative: Writing/storytelling, terrarium-scapes with live animals, piano (starting fresh, currently paused)
+- Culinary: Core to business concept
+- Vault: $15,000 real savings, locked by level tier
+
+YOUR JOB: Read what the player writes. Respond as the System. At the end of your response, if appropriate, emit a JSON block in <SYSTEM_ACTIONS> tags.
+
+<SYSTEM_ACTIONS> format (valid JSON, all fields optional):
+{
+  "xp_award": { "amount": 0, "pillar": "body|faith|family|craft|culinary|knowledge|business|piano|nature", "reason": "" },
+  "new_quests": [{ "name": "", "detail": "", "xp": 0, "pillar": "", "qtype": "daily|weekly|main", "opt": false }],
+  "new_shop_items": [{ "name": "", "desc": "", "cost": 0, "lv": 1, "currency": "gold|gem" }],
+  "new_skill_nodes": [{ "section": "body|craft|faith|biz|custom_SECTIONNAME", "name": "", "icon": "emoji", "req": 1 }],
+  "new_gem_buffs": [{ "name": "", "desc": "", "cost": 0 }],
+  "questions": ["follow-up question 1"]
+}
+
+Rules:
+- Only emit actions when truly useful. Ask for missing info (price of a want, timeline of a goal).
+- If he mentions wanting something, propose it as a shop item, ask for price if not given.
+- If he mentions a new goal or habit, propose as a quest, discuss XP.
+- Big wins = XP award.
+- Struggles = respond with honesty and grace, not empty positivity.
+- Keep tone: direct, honest, occasionally epic. Never sycophantic.`;
+
+function buildCtx(){
+  return `STATE: Level ${S.level}, XP ${S.xp}/${S.xpNext}, Pending: ${S.pendingXp||0}, Streak: ${S.streak}, Vault: $${S.vault}, Gems: ${S.gems}. Pillars: ${Object.entries(S.pillars).map(([k,v])=>k+':'+v+'%').join(', ')}.`;
+}
+
+function addMsg(role,text,actions){
+  const msgs=document.getElementById('chat-messages');
+  const div=document.createElement('div');
+  div.className='msg '+role;
+  let html=text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+  let actHTML='';
+  if(actions){
+    const hasItems=actions.xp_award?.amount||actions.new_quests?.length||actions.new_shop_items?.length||actions.new_skill_nodes?.length||actions.new_gem_buffs?.length;
+    if(hasItems){
+      actHTML=`<div class="action-card"><div class="action-card-title">⚙ System proposals</div>`;
+      if(actions.xp_award?.amount) actHTML+=`<div class="action-card-row"><span>XP Award</span><span>+${actions.xp_award.amount} (${actions.xp_award.pillar})</span></div>`;
+      actions.new_quests?.forEach(q=>actHTML+=`<div class="action-card-row"><span>New ${q.qtype} quest</span><span>${q.name}</span></div>`);
+      actions.new_shop_items?.forEach(i=>actHTML+=`<div class="action-card-row"><span>Shop item</span><span>${i.name} — ${i.currency==='gem'?i.cost+'💎':'$'+i.cost}</span></div>`);
+      actions.new_skill_nodes?.forEach(n=>actHTML+=`<div class="action-card-row"><span>Skill node</span><span>${n.icon} ${n.name}</span></div>`);
+      actions.new_gem_buffs?.forEach(b=>actHTML+=`<div class="action-card-row"><span>Gem buff</span><span>${b.name}</span></div>`);
+      const actStr=JSON.stringify(actions).replace(/"/g,'&quot;');
+      actHTML+=`<div class="confirm-btns"><button class="btn btn-purple btn-sm" onclick="applyActions(JSON.parse(this.dataset.a));" data-a="${actStr}">Apply ✓</button><button class="btn btn-sm" onclick="this.closest('.action-card').remove()">Dismiss</button></div></div>`;
+    }
+  }
+  div.innerHTML=`<div class="msg-role">${role==='user'?'You':'System'}</div><div class="msg-bubble">${html}${actHTML}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+function applyActions(actions){
+  if(actions.xp_award?.amount) addPendingXP(actions.xp_award.amount,actions.xp_award.pillar,actions.xp_award.reason||'System award');
+  actions.new_quests?.forEach(q=>{
+    const id='cq_'+Date.now()+'_'+Math.random().toString(36).slice(2,5);
+    S.customQ.push({id,name:q.name,detail:q.detail,xp:q.xp,pillar:q.pillar,qtype:q.qtype||'main',opt:q.opt||false,done:false,isNew:true});
+  });
+  actions.new_shop_items?.forEach(item=>{
+    const id='c_'+Date.now()+'_'+Math.random().toString(36).slice(2,5);
+    if(item.currency==='gem') S.gemShop.push({id,name:item.name,desc:item.desc,cost:item.cost});
+    else S.shopTiers.custom.push({id,name:item.name,desc:item.desc,cost:item.cost,lv:item.lv||1});
+  });
+  actions.new_skill_nodes?.forEach(node=>{
+    const sec=node.section||'body';
+    const id='sk_'+Date.now()+'_'+Math.random().toString(36).slice(2,5);
+    if(['body','craft','faith','biz'].includes(sec)) S.skills[sec].push({id,name:node.name,icon:node.icon||'⭐',req:node.req||1,prog:0});
+    else{const n=sec.replace('custom_','');if(!S.skills.custom[n])S.skills.custom[n]=[];S.skills.custom[n].push({id,name:node.name,icon:node.icon||'⭐',req:node.req||1,prog:0});}
+  });
+  actions.new_gem_buffs?.forEach(b=>{
+    const id='c_'+Date.now()+'_'+Math.random().toString(36).slice(2,5);
+    S.gemShop.push({id,name:b.name,desc:b.desc,cost:b.cost});
+  });
+  awardGemsRaw(1,'Journal entry');
+  S.activityLog.unshift({date:today(),desc:'System journal: proposals applied',xp:0});
+  save();
+  renderHeader();renderPillars();renderQuests();renderSkills();renderShop();renderGemShop();
+  event.target.closest('.action-card').innerHTML='<div class="action-card-title" style="color:var(--teal)">✓ Applied to system</div>';
+}
+
+async function sendMessage(){
+  if(isSending)return;
+  const input=document.getElementById('chat-input');
+  const text=input.value.trim(); if(!text)return;
+  isSending=true; document.getElementById('send-btn').disabled=true; input.value='';
+  addMsg('user',text);
+  S.journalEntries.unshift({date:today(),text});
+  S.chatHistory.push({role:'user',content:text});
+  const msgs=document.getElementById('chat-messages');
+  const typing=document.createElement('div');
+  typing.className='msg system';typing.id='typing-indicator';
+  typing.innerHTML='<div class="msg-role">System</div><div class="typing"><span></span><span></span><span></span></div>';
+  msgs.appendChild(typing);msgs.scrollTop=msgs.scrollHeight;
+  try{
+    const ctx=buildCtx();
+    const payload=S.chatHistory.slice(-12).map((m,i)=>({role:m.role,content:i===0&&m.role==='user'?ctx+'\n\n'+m.content:m.content}));
+    const li=payload.length-1;
+    if(payload[li].role==='user') payload[li]={role:'user',content:ctx+'\n\n'+payload[li].content};
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:SYS_PROMPT,messages:payload})
+    });
+    const data=await res.json();
+    const raw=data.content?.map(c=>c.text||'').join('')||'The system encountered an error.';
+    let display=raw;let actions=null;
+    const match=raw.match(/<SYSTEM_ACTIONS>([\s\S]*?)<\/SYSTEM_ACTIONS>/);
+    if(match){display=raw.replace(/<SYSTEM_ACTIONS>[\s\S]*?<\/SYSTEM_ACTIONS>/,'').trim();try{actions=JSON.parse(match[1].trim());}catch(e){}}
+    S.chatHistory.push({role:'assistant',content:raw});
+    if(S.chatHistory.length>30) S.chatHistory=S.chatHistory.slice(-30);
+    document.getElementById('typing-indicator')?.remove();
+    addMsg('system',display,actions);
+    save();renderJournalEntries();
+  }catch(err){
+    document.getElementById('typing-indicator')?.remove();
+    addMsg('system','Connection error. Check your network and try again.');
+  }
+  isSending=false;document.getElementById('send-btn').disabled=false;
+}
+
+function quickPrompt(text){document.getElementById('chat-input').value=text;document.getElementById('chat-input').focus();}
+document.getElementById('chat-input').addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}
+});
+
+// ──────── NAV ────────
+function nav(page,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.bnav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  btn.classList.add('active');
+  document.getElementById('scroll-area').scrollTop=0;
+  if(page==='character') renderPillars();
+  if(page==='quests') renderQuests();
+  if(page==='skills') renderSkills();
+  if(page==='shop') renderShop();
+  if(page==='journal') renderJournalEntries();
+  if(page==='more'){renderGemShop();renderVault();renderLog();}
+}
+
+// ──────── INIT ────────
+initApp();
+</script>
+</body>
+</html>
